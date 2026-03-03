@@ -8,6 +8,14 @@
 from data_generator import generate_logs, LOG_DIR
 from upload_to_minio import upload_logs
 from datetime import datetime
+from data_analytics import (
+    download_logs_from_minio,
+    clean_and_validate,
+    calculate_error_rate,
+    most_common_errors,
+    log_volume_trends,
+)
+from load import load_to_postgres,create_analytics_tables
 import json
 
 def main(num_logs=5000):
@@ -22,6 +30,28 @@ def main(num_logs=5000):
 
     # Step 2: Upload logs to MinIO
     upload_logs()
+    
+    
+    # Step 3: Download from MinIO
+    df = download_logs_from_minio()
+    
+    # Step 4: Clean & Validate
+    df_clean = clean_and_validate(df)
+    
+    
+    load_to_postgres(df_clean)
+
+    # Step 5: Create analytics tables
+    create_analytics_tables()
+    
+    
+    # Step 6: Analytics
+    calculate_error_rate(df_clean)
+    most_common_errors(df_clean)
+    log_volume_trends(df_clean)
+    
+    
+
 
 
 if __name__ == "__main__":
