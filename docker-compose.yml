@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: log-stream-postgres
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    networks:
+      - platform-net
+    restart: unless-stopped
+
+  data-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: log-stream-data-engine
+    env_file: .env
+    volumes:
+      - ./scripts:/app/scripts
+      - ./logs:/app/logs
+      - ./tests:/app/tests
+    depends_on:
+      - postgres
+    networks:
+      - platform-net
+    restart: unless-stopped
+
+  metabase:
+    image: metabase/metabase:v0.59.x
+    container_name: log-stream-metabase
+    env_file: .env
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: metabase
+      MB_DB_PORT: 5432
+      MB_DB_USER: ${POSTGRES_USER}
+      MB_DB_PASS: ${POSTGRES_PASSWORD}
+      MB_DB_HOST: postgres
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    networks:
+      - platform-net
+    restart: unless-stopped
+
+networks:
+  platform-net:
+
+volumes:
+  postgres-data:
