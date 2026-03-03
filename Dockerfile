@@ -20,7 +20,8 @@ RUN pip install pytest
 
 COPY scripts/ ./scripts/
 COPY tests/ ./tests/
+COPY logs/  ./logs
 
 RUN mkdir -p /app/logs
 
-CMD ["python", "scripts/data_generator.py"]
+CMD ["sleep", "infinity"]
