@@ -16,6 +16,11 @@ services:
     networks:
       - platform-net
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   data-engine:
     build:
@@ -28,12 +33,14 @@ services:
       - ./logs:/app/logs
       - ./tests:/app/tests
     depends_on:
-      - postgres
-      - minio
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
     networks:
       - platform-net
     restart: unless-stopped
-    command: ["sleep", "infinity"] # Keeps container alive until you want to run main.py
+    command: ["sleep", "infinity"]
 
   metabase:
     image: metabase/metabase:v0.59.x
@@ -49,7 +56,8 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     networks:
       - platform-net
     restart: unless-stopped
@@ -65,8 +73,8 @@ services:
     volumes:
       - minio-data:/data
     ports:
-      - "9000:9000" # S3 API
-      - "9001:9001" # Web console
+      - "9000:9000"
+      - "9001:9001"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 10s
@@ -75,6 +83,30 @@ services:
     networks:
       - platform-net
     restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: log-stream-dashboard
+    env_file: .env
+    volumes:
+      - ./scripts:/app/scripts # Mount scripts for live editing
+    command: python scripts/dashboard.py
+    ports:
+      - "8050:8050"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - platform-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8050"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
 networks:
   platform-net:

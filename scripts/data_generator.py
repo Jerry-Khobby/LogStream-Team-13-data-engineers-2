@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
-LOG_DIR = Path("logs")
+LOG_DIR = Path("/logs")
 LOG_DIR.mkdir(exist_ok=True)
 
 # Services seeded in backend's data.sql
@@ -98,13 +98,13 @@ def generate_log(service_name: str, base_time: datetime | None = None) -> dict:
     message = _pick_message(level)
 
     return {
-        "id":           str(uuid.uuid4()),       # matches UUID PK in backend
-        "timestamp":    now.isoformat(),          # matches log_entries.timestamp
-        "level":        level,                    # matches log_entries.level
-        "source":       service_name,             # matches log_entries.source
-        "message":      message,                  # matches log_entries.message
-        "service_name": service_name,             # matches log_entries.service_name
-        "created_at":   now.isoformat(),          # matches log_entries.created_at
+        "id":           str(uuid.uuid4()),       
+        "timestamp":    now.isoformat(),         
+        "level":        level,                   
+        "source":       service_name,            
+        "message":      message,                  
+        "service_name": service_name,             
+        "created_at":   now.isoformat(),          
     }
 
 
