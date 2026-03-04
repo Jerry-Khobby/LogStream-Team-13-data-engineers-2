@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import psycopg2
 from unittest.mock import MagicMock
+import sys
 
 # ─── Sample Data Fixtures ───────────────────────────────────────────────────
 
