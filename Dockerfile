@@ -17,7 +17,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Install pytest for testing
-RUN pip install pytest
+RUN pip install pytest pytest-cov
 
 COPY scripts/ ./scripts/
 COPY tests/ ./tests/

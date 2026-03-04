@@ -24,6 +24,8 @@ SERVICES = {
     "user-service":         {"error_rate": 0.04},   # present in backend seed
 }
 
+VALID_LEVELS = ["TRACE", "DEBUG", "INFO", "WARN", "ERROR"]
+
 LEVEL_WEIGHTS = {
     "normal": (["INFO", "DEBUG", "WARN", "TRACE"], [0.55, 0.25, 0.12, 0.08]),
     "error":  (["ERROR"], [1.0]),
